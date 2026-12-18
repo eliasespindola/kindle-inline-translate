@@ -1,0 +1,27 @@
+{
+  "name": "kindle-inline-translate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Traduz trechos do Kindle Cloud Reader direto na página, sem abrir novas abas.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "zip": "npm run build && cd dist && zip -r ../kindle-inline-translate.zip ."
+  },
+  "dependencies": {
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "latest",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.0"
+  }
+}

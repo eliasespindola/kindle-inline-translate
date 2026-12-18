@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "Kindle Inline Translate",
+  "version": "0.1.0",
+  "description": "Traduz trechos do Kindle Cloud Reader direto na página, sem abrir novas abas.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "offscreen"],
+  "host_permissions": [
+    "https://read.amazon.com/*",
+    "https://read.amazon.ca/*",
+    "https://read.amazon.co.uk/*",
+    "https://read.amazon.com.au/*",
+    "https://read.amazon.in/*",
+    "https://read.amazon.co.jp/*",
+    "https://ler.amazon.com.br/*",
+    "https://leer.amazon.es/*",
+    "https://leer.amazon.com.mx/*",
+    "https://lesen.amazon.de/*",
+    "https://lire.amazon.fr/*",
+    "https://leggi.amazon.it/*",
+    "https://translate.googleapis.com/*",
+    "https://api-free.deepl.com/*",
+    "https://api.deepl.com/*",
+    "https://api.openai.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Kindle Inline Translate — opções" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://read.amazon.com/*", "https://read.amazon.ca/*", "https://read.amazon.co.uk/*",
+        "https://read.amazon.com.au/*", "https://read.amazon.in/*", "https://read.amazon.co.jp/*",
+        "https://ler.amazon.com.br/*", "https://leer.amazon.es/*", "https://leer.amazon.com.mx/*",
+        "https://lesen.amazon.de/*", "https://lire.amazon.fr/*", "https://leggi.amazon.it/*"
+      ],
+      "js": ["book-lang.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://read.amazon.com/*", "https://read.amazon.ca/*", "https://read.amazon.co.uk/*",
+        "https://read.amazon.com.au/*", "https://read.amazon.in/*", "https://read.amazon.co.jp/*",
+        "https://ler.amazon.com.br/*", "https://leer.amazon.es/*", "https://leer.amazon.com.mx/*",
+        "https://lesen.amazon.de/*", "https://lire.amazon.fr/*", "https://leggi.amazon.it/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_end",
+      "all_frames": true
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kindle Inline Translate — Opções</title>
+    <style>
+      :root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif; }
+      body { max-width: 480px; margin: 24px auto; padding: 0 16px; }
+      label { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+      label.inline { flex-direction: row; align-items: center; gap: 8px; }
+      input[type="text"], input[type="password"], select { font: inherit; padding: 6px 8px; }
+      small { color: GrayText; }
+      #status { min-height: 1.5em; color: green; }
+    </style>
+  </head>
+  <body>
+    <h1>Kindle Inline Translate</h1>
+    <label class="inline"><input type="checkbox" id="enabled" /> Traduzir ao selecionar texto no Kindle</label>
+    <label>Tradutor <select id="provider"></select></label>
+    <div id="providerFields"></div>
+    <label>Traduzir para <select id="targetLang"></select></label>
+    <p><small>As chaves de API ficam só neste navegador (chrome.storage.local) e são enviadas apenas ao tradutor escolhido.</small></p>
+    <p id="status" role="status"></p>
+    <script src="options.js"></script>
+  </body>
+</html>
