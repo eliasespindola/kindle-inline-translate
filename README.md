@@ -11,13 +11,14 @@ o Google Translate numa nova aba a cada tradução.
 
 | Provedor            | Precisa de chave? | Observação                                         |
 | ------------------- | ----------------- | -------------------------------------------------- |
-| DeepL               | Sim               | **Padrão.** Só cole a chave: Free (`...:fx`) e Pro são detectados por ela. |
-| ChatGPT (OpenAI)    | Sim               | Modelo configurável (padrão `gpt-4o-mini`).        |
-| Google Translate    | Não               | Reserva final. Endpoint público, sem SLA ([ADR 0005](docs/adr/0005-google-translate-como-provedor-padrao.md)). |
+| Google Translate    | Não               | **Padrão.** Endpoint público, sem SLA ([ADR 0005](docs/adr/0005-google-translate-como-provedor-padrao.md)). |
+| DeepL               | Sim               | 1ª reserva. Só cole a chave: Free (`...:fx`) e Pro são detectados por ela. |
+| ChatGPT (OpenAI)    | Sim               | 2ª reserva. Modelo configurável (padrão `gpt-4o-mini`). |
 
-**Fallback:** se o tradutor principal falhar (ou estiver sem chave), a extensão tenta os outros que
-têm chave e, por último, o Google. O balão mostra "(reserva)" quando isso acontece. Dá para
-desligar nas opções. Detalhes no [ADR 0009](docs/adr/0009-deepl-padrao-com-fallback.md).
+**Fallback:** `Google → DeepL → ChatGPT`. Se o Google falhar (ex.: HTTP 429 por limite de taxa),
+a extensão tenta o DeepL e depois o ChatGPT, pulando quem estiver sem chave. O balão mostra
+"(reserva)" quando isso acontece. Dá para desligar nas opções. Detalhes no
+[ADR 0010](docs/adr/0010-google-principal-fallback-deepl-chatgpt.md).
 
 Quer outro? Veja [docs/adding-a-provider.md](docs/adding-a-provider.md) — é um arquivo e uma linha.
 
@@ -34,8 +35,9 @@ npm run build
 2. Clique em **Carregar sem compactação** e escolha a pasta `dist/`.
 3. Abra um livro no Kindle Cloud Reader e selecione um trecho.
 
-Clique no ícone da extensão e cole a sua chave do DeepL (gratuita em
-[deepl.com/pro-api](https://www.deepl.com/pro-api)). Sem chave, a extensão usa o Google.
+Já funciona com o Google, sem configurar nada. Para ter reserva quando o Google limitar, clique no
+ícone da extensão e cole as chaves do DeepL (gratuita em [deepl.com/pro-api](https://www.deepl.com/pro-api))
+e/ou do ChatGPT.
 
 ## Como funciona
 

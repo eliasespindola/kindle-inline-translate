@@ -1,6 +1,6 @@
 # 0009. DeepL como padrão, com fallback até o Google
 
-- **Status:** Aceita
+- **Status:** Substituída por [0010](0010-google-principal-fallback-deepl-chatgpt.md) (padrão e ordem; o mecanismo de fallback continua valendo)
 - **Data:** 2026-12-18
 - **Substitui:** a escolha do provedor padrão do [ADR 0005](0005-google-translate-como-provedor-padrao.md)
 

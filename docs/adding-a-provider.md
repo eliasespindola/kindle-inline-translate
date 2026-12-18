@@ -35,11 +35,11 @@ export const acme: TranslationProvider = {
 ## 2. Registre em `src/providers/index.ts`
 
 ```ts
-export const PROVIDERS = [deepl, openai, acme, google];
+export const PROVIDERS = [google, deepl, openai, acme];
 ```
 
-A ordem é a ordem do fallback ([ADR 0009](adr/0009-deepl-padrao-com-fallback.md)): o primeiro é o
-padrão, e o Google, que não precisa de chave, fica por último.
+A ordem é a ordem do fallback ([ADR 0010](adr/0010-google-principal-fallback-deepl-chatgpt.md)):
+o primeiro é o padrão, os seguintes são tentados quando ele falha.
 
 ## 3. Adicione o host em `static/manifest.json`
 

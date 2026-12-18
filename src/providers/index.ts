@@ -6,9 +6,8 @@ import { openai } from "./openai.ts";
 import type { TranslateResult, TranslationProvider } from "./types.ts";
 
 // The provider registry. To add a provider, write src/providers/<id>.ts and list it here.
-// The order is the fallback order (docs/adr/0009): the first is the default, and the last
-// should need no key so there is always something to fall back to.
-export const PROVIDERS: readonly TranslationProvider[] = [deepl, openai, google];
+// The order is the fallback order (docs/adr/0010): the first is the default.
+export const PROVIDERS: readonly TranslationProvider[] = [google, deepl, openai];
 
 export const getProvider = (id: string): TranslationProvider =>
   PROVIDERS.find((p) => p.id === id) ?? PROVIDERS[0];

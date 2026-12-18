@@ -97,37 +97,59 @@ describe("fallback", () => {
   const settings = (patch: Partial<Settings>): Settings => ({ ...DEFAULT_SETTINGS, ...patch });
   const ids = (s: Settings) => providerChain(s).map((p) => p.id);
 
-  it("defaults to DeepL and skips providers without a key", () => {
+  it("defaults to Google -> DeepL -> ChatGPT, skipping providers without a key", () => {
     assert.deepEqual(ids(settings({})), ["google"]);
-    assert.deepEqual(ids(settings({ providerConfig: { deepl: { apiKey: "k:fx" } } })), ["deepl", "google"]);
+    assert.deepEqual(ids(settings({ providerConfig: { deepl: { apiKey: "k:fx" } } })), ["google", "deepl"]);
+    assert.deepEqual(
+      ids(settings({ providerConfig: { deepl: { apiKey: "k:fx" }, openai: { apiKey: "sk" } } })),
+      ["google", "deepl", "openai"],
+    );
+  });
+
+  it("puts a different chosen provider first", () => {
+    assert.deepEqual(ids(settings({ providerId: "deepl", providerConfig: { deepl: { apiKey: "k" } } })), ["deepl", "google"]);
   });
 
   it("keeps only the chosen provider with fallback off", () => {
-    assert.deepEqual(ids(settings({ fallback: false })), ["deepl"]);
+    assert.deepEqual(ids(settings({ fallback: false })), ["google"]);
   });
 
-  it("falls back to the next provider when one fails", async () => {
-    let call = 0;
-    mock.method(globalThis, "fetch", async () =>
-      ++call === 1
-        ? new Response("quota exceeded", { status: 456 })
-        : new Response(JSON.stringify([[["Olá", "Hello"]], null, "en"])),
+  it("falls back to DeepL when Google answers 429", async () => {
+    const fetchMock = mock.method(globalThis, "fetch", async (url: string) =>
+      url.includes("translate.googleapis.com")
+        ? new Response("Too Many Requests", { status: 429 })
+        : new Response(JSON.stringify({ translations: [{ text: "Olá" }] })),
     );
     const result = await translateWithFallback(settings({ providerConfig: { deepl: { apiKey: "k:fx" } } }), "Hello");
-    assert.equal(result.provider.id, "google");
+    assert.equal(result.provider.id, "deepl");
     assert.equal(result.fellBack, true);
     assert.equal(result.text, "Olá");
+    assert.equal(fetchMock.mock.callCount(), 2);
+  });
+
+  it("falls back to ChatGPT when Google and DeepL fail", async () => {
+    mock.method(globalThis, "fetch", async (url: string) =>
+      url.includes("openai.com")
+        ? new Response(JSON.stringify({ choices: [{ message: { content: "Olá" } }] }))
+        : new Response("Too Many Requests", { status: 429 }),
+    );
+    const config = { deepl: { apiKey: "k:fx" }, openai: { apiKey: "sk" } };
+    const result = await translateWithFallback(settings({ providerConfig: config }), "Hello");
+    assert.equal(result.provider.id, "openai");
   });
 
   it("reports every failure when the whole chain fails", async () => {
     stubFetch({}, 500);
     await assert.rejects(
       translateWithFallback(settings({ providerConfig: { deepl: { apiKey: "k:fx" } } }), "Hello"),
-      /DeepL: HTTP 500[\s\S]*Google Translate: HTTP 500/,
+      /Google Translate: HTTP 500[\s\S]*DeepL: HTTP 500/,
     );
   });
 
   it("asks for the key when fallback is off and the provider has none", async () => {
-    await assert.rejects(translateWithFallback(settings({ fallback: false }), "Hello"), /Chave da API do DeepL/);
+    await assert.rejects(
+      translateWithFallback(settings({ providerId: "deepl", fallback: false }), "Hello"),
+      /Chave da API do DeepL/,
+    );
   });
 });

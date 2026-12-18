@@ -33,7 +33,7 @@ options.html/options.js — escolhe provedor, idioma de destino e chaves (chrome
 4. `{type:"ocr"}` → service worker → offscreen document → Tesseract (idioma do livro).
 5. O popover mostra o texto reconhecido e "Traduzindo…".
 6. `{type:"translate"}` → service worker → `translateWithFallback` → `providers/<id>.ts` → API.
-   Se o provedor falhar, tenta o próximo configurado (ADR 0009).
+   Se o provedor falhar, tenta o próximo configurado (ADR 0010: Google → DeepL → ChatGPT).
 7. O popover mostra a tradução ou o erro.
 
 Cada seleção nova incrementa um `requestId`; respostas de seleções antigas são descartadas.
