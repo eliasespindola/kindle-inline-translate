@@ -3,18 +3,21 @@
 
 const GAP = 8;
 const WIDTH = 360;
+const MIN_ROOM = 240; // below this much space under the selection, prefer opening above
+const MAX_HEIGHT_RATIO = 0.6;
 
 const CSS = `
   :host { all: initial; }
   .card {
     position: fixed; z-index: 2147483647; box-sizing: border-box;
-    width: min(${WIDTH}px, calc(100vw - ${GAP * 2}px)); max-height: 50vh; overflow: auto;
+    width: min(${WIDTH}px, calc(100vw - ${GAP * 2}px)); overflow: auto; overscroll-behavior: contain;
     padding: 12px 14px; border-radius: 10px;
     font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
     background: #fff; color: #1f1f1f; border: 1px solid #d0d0d0;
     box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
   }
-  header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+  header { display: flex; align-items: center; gap: 8px; margin: -12px 0 6px; padding-top: 12px;
+    position: sticky; top: -12px; background: inherit; /* close button stays visible while scrolling */
     font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .04em; }
   header span { flex: 1; }
   button { all: unset; cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 6px; border-radius: 4px; color: inherit; }
@@ -49,14 +52,18 @@ export class Popover {
     this.card.setAttribute("aria-label", "Tradução");
     root.append(style, this.card);
     this.card.addEventListener("keydown", (e) => e.key === "Escape" && this.close());
+    // keep wheel scrolling inside the card instead of turning Kindle's page
+    this.card.addEventListener("wheel", (e) => e.stopPropagation(), { passive: true });
   }
+
+  private anchor: DOMRect | null = null;
 
   contains = (target: EventTarget | null) => target === this.host;
 
   show(anchor: DOMRect, state: PopoverState) {
     if (!this.host.isConnected) document.documentElement.append(this.host);
+    this.anchor = anchor;
     this.render(state);
-    this.place(anchor);
   }
 
   update(state: PopoverState) {
@@ -84,17 +91,25 @@ export class Popover {
     live.setAttribute("aria-live", "polite");
     live.append(...body);
     this.card.replaceChildren(header, live);
+    this.place(); // the content changed size: loading -> translation
   }
 
-  // Below the selection when it fits, otherwise above; always inside the viewport.
-  private place(anchor: DOMRect) {
+  // Below the selection when there is room, otherwise above (anchored by its bottom edge so it
+  // grows upward). Taller than the room left: capped height, the card scrolls.
+  private place() {
+    const anchor = this.anchor;
+    if (!anchor) return;
     const { innerWidth: vw, innerHeight: vh } = window;
+    const card = this.card.style;
+    card.maxHeight = "none";
     const height = this.card.offsetHeight;
-    const width = this.card.offsetWidth;
-    const below = anchor.bottom + GAP;
-    const top = below + height <= vh || anchor.top - GAP - height < 0 ? below : anchor.top - GAP - height;
-    this.card.style.top = `${Math.max(GAP, Math.min(top, vh - height - GAP))}px`;
-    this.card.style.left = `${Math.max(GAP, Math.min(anchor.left, vw - width - GAP))}px`;
+    const spaceBelow = vh - anchor.bottom - GAP * 2;
+    const spaceAbove = anchor.top - GAP * 2;
+    const below = spaceBelow >= Math.max(height, MIN_ROOM) || spaceBelow >= spaceAbove;
+    card.maxHeight = `${Math.max(0, Math.min(below ? spaceBelow : spaceAbove, vh * MAX_HEIGHT_RATIO))}px`;
+    card.top = below ? `${anchor.bottom + GAP}px` : "auto";
+    card.bottom = below ? "auto" : `${vh - anchor.top + GAP}px`;
+    card.left = `${Math.max(GAP, Math.min(anchor.left, vw - this.card.offsetWidth - GAP))}px`;
   }
 }
 
