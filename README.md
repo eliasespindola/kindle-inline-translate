@@ -11,9 +11,13 @@ o Google Translate numa nova aba a cada tradução.
 
 | Provedor            | Precisa de chave? | Observação                                         |
 | ------------------- | ----------------- | -------------------------------------------------- |
-| Google Translate    | Não               | Padrão. Endpoint público, sem SLA ([ADR 0005](docs/adr/0005-google-translate-como-provedor-padrao.md)). |
-| DeepL               | Sim               | Free (`...:fx`) e Pro detectados pela chave.       |
+| DeepL               | Sim               | **Padrão.** Só cole a chave: Free (`...:fx`) e Pro são detectados por ela. |
 | ChatGPT (OpenAI)    | Sim               | Modelo configurável (padrão `gpt-4o-mini`).        |
+| Google Translate    | Não               | Reserva final. Endpoint público, sem SLA ([ADR 0005](docs/adr/0005-google-translate-como-provedor-padrao.md)). |
+
+**Fallback:** se o tradutor principal falhar (ou estiver sem chave), a extensão tenta os outros que
+têm chave e, por último, o Google. O balão mostra "(reserva)" quando isso acontece. Dá para
+desligar nas opções. Detalhes no [ADR 0009](docs/adr/0009-deepl-padrao-com-fallback.md).
 
 Quer outro? Veja [docs/adding-a-provider.md](docs/adding-a-provider.md) — é um arquivo e uma linha.
 
@@ -30,7 +34,8 @@ npm run build
 2. Clique em **Carregar sem compactação** e escolha a pasta `dist/`.
 3. Abra um livro no Kindle Cloud Reader e selecione um trecho.
 
-Clique no ícone da extensão para escolher o tradutor, o idioma de destino e informar chaves de API.
+Clique no ícone da extensão e cole a sua chave do DeepL (gratuita em
+[deepl.com/pro-api](https://www.deepl.com/pro-api)). Sem chave, a extensão usa o Google.
 
 ## Como funciona
 

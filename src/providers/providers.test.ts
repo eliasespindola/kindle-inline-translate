@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, it, mock } from "node:test";
-import { assertConfigured, getProvider, PROVIDERS } from "./index.ts";
+import { DEFAULT_SETTINGS, type Settings } from "../shared/settings.ts";
+import { assertConfigured, getProvider, providerChain, PROVIDERS, translateWithFallback } from "./index.ts";
 
 // Replaces fetch with a canned JSON response and records what the provider sent.
 const stubFetch = (body: unknown, status = 200) =>
@@ -89,5 +90,44 @@ describe("registry", () => {
     for (const host of PROVIDERS.flatMap((p) => p.hosts)) {
       assert.ok(manifest.host_permissions.includes(host), `${host} missing from static/manifest.json`);
     }
+  });
+});
+
+describe("fallback", () => {
+  const settings = (patch: Partial<Settings>): Settings => ({ ...DEFAULT_SETTINGS, ...patch });
+  const ids = (s: Settings) => providerChain(s).map((p) => p.id);
+
+  it("defaults to DeepL and skips providers without a key", () => {
+    assert.deepEqual(ids(settings({})), ["google"]);
+    assert.deepEqual(ids(settings({ providerConfig: { deepl: { apiKey: "k:fx" } } })), ["deepl", "google"]);
+  });
+
+  it("keeps only the chosen provider with fallback off", () => {
+    assert.deepEqual(ids(settings({ fallback: false })), ["deepl"]);
+  });
+
+  it("falls back to the next provider when one fails", async () => {
+    let call = 0;
+    mock.method(globalThis, "fetch", async () =>
+      ++call === 1
+        ? new Response("quota exceeded", { status: 456 })
+        : new Response(JSON.stringify([[["Olá", "Hello"]], null, "en"])),
+    );
+    const result = await translateWithFallback(settings({ providerConfig: { deepl: { apiKey: "k:fx" } } }), "Hello");
+    assert.equal(result.provider.id, "google");
+    assert.equal(result.fellBack, true);
+    assert.equal(result.text, "Olá");
+  });
+
+  it("reports every failure when the whole chain fails", async () => {
+    stubFetch({}, 500);
+    await assert.rejects(
+      translateWithFallback(settings({ providerConfig: { deepl: { apiKey: "k:fx" } } }), "Hello"),
+      /DeepL: HTTP 500[\s\S]*Google Translate: HTTP 500/,
+    );
+  });
+
+  it("asks for the key when fallback is off and the provider has none", async () => {
+    await assert.rejects(translateWithFallback(settings({ fallback: false }), "Hello"), /Chave da API do DeepL/);
   });
 });

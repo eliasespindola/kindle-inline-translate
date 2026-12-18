@@ -4,6 +4,7 @@
 export type Settings = {
   enabled: boolean;
   providerId: string;
+  fallback: boolean; // try the other configured providers when the chosen one fails
   targetLang: string; // BCP 47, see TARGET_LANGUAGES
   // providerId -> field key -> value (API keys, model names...)
   providerConfig: Record<string, Record<string, string>>;
@@ -11,7 +12,8 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
-  providerId: "google",
+  providerId: "deepl", // without a key it falls back to Google (docs/adr/0009)
+  fallback: true,
   targetLang: "pt-BR",
   providerConfig: {},
 };

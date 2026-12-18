@@ -4,6 +4,7 @@ import { loadSettings, saveSettings, type Settings } from "../shared/settings.ts
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const enabled = $<HTMLInputElement>("enabled");
+const fallback = $<HTMLInputElement>("fallback");
 const provider = $<HTMLSelectElement>("provider");
 const targetLang = $<HTMLSelectElement>("targetLang");
 const fields = $<HTMLDivElement>("providerFields");
@@ -20,27 +21,32 @@ const saved = async (patch: Partial<Settings>) => {
 
 const option = (value: string, label: string) => new Option(label, value);
 
-// One input per field the selected provider declares (API key, model...).
+// Every provider's fields (API keys, model...), so any of them can serve as a fallback.
 const renderFields = () => {
-  const p = getProvider(settings.providerId);
-  const config = settings.providerConfig[p.id] ?? {};
   fields.replaceChildren(
-    ...p.fields.map((f) => {
-      const label = document.createElement("label");
-      const input = document.createElement("input");
-      input.type = f.type;
-      input.value = config[f.key] ?? "";
-      input.placeholder = f.placeholder ?? "";
-      input.required = !!f.required;
-      input.autocomplete = "off";
-      input.addEventListener("change", () =>
-        saved({
-          providerConfig: { ...settings.providerConfig, [p.id]: { ...config, [f.key]: input.value.trim() } },
-        }),
-      );
-      label.append(`${f.label}${f.required ? " *" : ""}`, input);
-      if (f.help) label.append(Object.assign(document.createElement("small"), { textContent: f.help }));
-      return label;
+    ...PROVIDERS.filter((p) => p.fields.length).map((p) => {
+      const fieldset = document.createElement("fieldset");
+      fieldset.append(Object.assign(document.createElement("legend"), { textContent: p.label }));
+      for (const f of p.fields) {
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.type = f.type;
+        input.value = settings.providerConfig[p.id]?.[f.key] ?? "";
+        input.placeholder = f.placeholder ?? "";
+        input.autocomplete = "off";
+        input.addEventListener("change", () =>
+          saved({
+            providerConfig: {
+              ...settings.providerConfig,
+              [p.id]: { ...settings.providerConfig[p.id], [f.key]: input.value.trim() },
+            },
+          }),
+        );
+        label.append(f.label, input);
+        if (f.help) label.append(Object.assign(document.createElement("small"), { textContent: f.help }));
+        fieldset.append(label);
+      }
+      return fieldset;
     }),
   );
 };
@@ -50,16 +56,15 @@ const init = async () => {
   provider.append(...PROVIDERS.map((p) => option(p.id, p.label)));
   targetLang.append(...Object.entries(TARGET_LANGUAGES).map(([code, name]) => option(code, name)));
   enabled.checked = settings.enabled;
+  fallback.checked = settings.fallback;
   provider.value = getProvider(settings.providerId).id;
   targetLang.value = settings.targetLang;
   renderFields();
 
   enabled.addEventListener("change", () => saved({ enabled: enabled.checked }));
   targetLang.addEventListener("change", () => saved({ targetLang: targetLang.value }));
-  provider.addEventListener("change", async () => {
-    await saved({ providerId: provider.value });
-    renderFields();
-  });
+  fallback.addEventListener("change", () => saved({ fallback: fallback.checked }));
+  provider.addEventListener("change", () => saved({ providerId: provider.value }));
 };
 
 void init();

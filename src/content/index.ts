@@ -13,13 +13,14 @@ const send = <T>(msg: ContentMessage): Promise<T> => chrome.runtime.sendMessage(
 const translateAreas = async (areas: HTMLElement[]) => {
   const id = ++requestId;
   const current = () => id === requestId && popover.host.isConnected;
-  if (!(await loadSettings()).enabled || id !== requestId) return;
-
-  const capture = captureSelection(areas);
-  if (!capture) return;
-  popover.show(boundingBox(areas), { kind: "loading", message: "Reconhecendo o texto…" });
+  const anchor = boundingBox(areas);
 
   try {
+    if (!(await loadSettings()).enabled || id !== requestId) return;
+    const capture = captureSelection(areas);
+    if (!capture) return;
+    popover.show(anchor, { kind: "loading", message: "Reconhecendo o texto…" });
+
     const ocr = await send<OcrResponse>({ type: "ocr", ...capture, lang: ocrLangForBook(getBookLang()) });
     if (!current()) return;
     if (!ocr.ok) return popover.update({ kind: "error", message: ocr.error });
@@ -34,7 +35,9 @@ const translateAreas = async (areas: HTMLElement[]) => {
     );
   } catch (e) {
     // the extension was reloaded or updated while the Kindle tab stayed open
-    if (current()) popover.update({ kind: "error", message: "A extensão foi atualizada: recarregue a página do Kindle." });
+    if (id === requestId) {
+      popover.show(anchor, { kind: "error", message: "A extensão foi atualizada: recarregue a página do Kindle (⌘R)." });
+    }
     console.error("[kindle-inline-translate]", e);
   }
 };

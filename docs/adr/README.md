@@ -9,10 +9,11 @@ Cada decisão de arquitetura relevante fica registrada aqui, em um arquivo numer
 | 0002 | [Tradução inline na página, sem abrir abas](0002-traducao-inline-na-pagina.md) | Aceita |
 | 0003 | [OCR com Tesseract em um offscreen document](0003-ocr-com-tesseract-em-offscreen.md) | Aceita |
 | 0004 | [Interface genérica de provedores de tradução](0004-interface-generica-de-provedores.md) | Aceita |
-| 0005 | [Google Translate como provedor padrão](0005-google-translate-como-provedor-padrao.md) | Aceita |
+| 0005 | [Google Translate como provedor padrão](0005-google-translate-como-provedor-padrao.md) | Substituída por 0009 |
 | 0006 | [Chamadas aos provedores no service worker](0006-traducao-no-service-worker.md) | Aceita |
 | 0007 | [Configurações e chaves em `chrome.storage.local`](0007-configuracoes-em-storage-local.md) | Aceita |
 | 0008 | [TypeScript + esbuild, sem framework de UI](0008-typescript-esbuild-sem-framework.md) | Aceita |
+| 0009 | [DeepL como padrão, com fallback até o Google](0009-deepl-padrao-com-fallback.md) | Aceita |
 
 ## Como propor um ADR
 

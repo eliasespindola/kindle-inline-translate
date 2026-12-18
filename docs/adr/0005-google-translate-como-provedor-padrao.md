@@ -1,6 +1,6 @@
 # 0005. Google Translate como provedor padrão
 
-- **Status:** Aceita
+- **Status:** Substituída por [0009](0009-deepl-padrao-com-fallback.md) (o Google passou a ser a reserva sem chave)
 - **Data:** 2026-12-18
 
 ## Contexto

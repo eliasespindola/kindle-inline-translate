@@ -10,15 +10,20 @@
       label.inline { flex-direction: row; align-items: center; gap: 8px; }
       input[type="text"], input[type="password"], select { font: inherit; padding: 6px 8px; }
       small { color: GrayText; }
+      fieldset { border: 1px solid #8884; border-radius: 8px; margin: 0 0 14px; padding: 8px 12px 0; }
+      h2 { font-size: 1.1em; margin: 24px 0 4px; }
       #status { min-height: 1.5em; color: green; }
     </style>
   </head>
   <body>
     <h1>Kindle Inline Translate</h1>
     <label class="inline"><input type="checkbox" id="enabled" /> Traduzir ao selecionar texto no Kindle</label>
-    <label>Tradutor <select id="provider"></select></label>
-    <div id="providerFields"></div>
+    <label>Tradutor principal <select id="provider"></select></label>
+    <label class="inline"><input type="checkbox" id="fallback" /> Se o principal falhar, tentar os outros (por último o Google, que não precisa de chave)</label>
     <label>Traduzir para <select id="targetLang"></select></label>
+    <h2>Chaves de API</h2>
+    <p><small>Cole só a sua chave; o resto já está configurado. Tradutores sem chave são pulados.</small></p>
+    <div id="providerFields"></div>
     <p><small>As chaves de API ficam só neste navegador (chrome.storage.local) e são enviadas apenas ao tradutor escolhido.</small></p>
     <p id="status" role="status"></p>
     <script src="options.js"></script>

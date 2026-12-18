@@ -1,6 +1,6 @@
 // MV3 service worker. Chrome stops it when idle, so it keeps no state: it routes OCR to the
 // offscreen document and calls the translation provider (see docs/adr/0006).
-import { assertConfigured, getProvider } from "../providers/index.ts";
+import { translateWithFallback } from "../providers/index.ts";
 import {
   errorMessage,
   MAX_TEXT_LENGTH,
@@ -38,12 +38,8 @@ const recognize = async (msg: OcrRequest): Promise<OcrResponse> => {
 const translate = async (text: string): Promise<TranslateResponse> => {
   const clean = text.trim().slice(0, MAX_TEXT_LENGTH);
   if (!clean) return { ok: false, error: "Nenhum texto para traduzir." };
-  const settings = await loadSettings();
-  const provider = getProvider(settings.providerId);
-  const config = settings.providerConfig[provider.id] ?? {};
-  assertConfigured(provider, config);
-  const result = await provider.translate({ text: clean, targetLang: settings.targetLang }, config);
-  return { ok: true, providerLabel: provider.label, ...result };
+  const { provider, fellBack, ...result } = await translateWithFallback(await loadSettings(), clean);
+  return { ok: true, providerLabel: fellBack ? `${provider.label} (reserva)` : provider.label, ...result };
 };
 
 chrome.runtime.onMessage.addListener((msg: ContentMessage & { target?: string }, _sender, sendResponse) => {
