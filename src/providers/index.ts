@@ -2,12 +2,12 @@ import type { Settings } from "../shared/settings.ts";
 import { errorMessage } from "../shared/messages.ts";
 import { deepl } from "./deepl.ts";
 import { google } from "./google.ts";
-import { openai } from "./openai.ts";
+import { deepseek } from "./deepseek.ts";
 import type { TranslateResult, TranslationProvider } from "./types.ts";
 
 // The provider registry. To add a provider, write src/providers/<id>.ts and list it here.
-// The order is the fallback order (docs/adr/0010): the first is the default.
-export const PROVIDERS: readonly TranslationProvider[] = [google, deepl, openai];
+// The order is the fallback order (docs/adr/0011): the first is the default.
+export const PROVIDERS: readonly TranslationProvider[] = [google, deepl, deepseek];
 
 export const getProvider = (id: string): TranslationProvider =>
   PROVIDERS.find((p) => p.id === id) ?? PROVIDERS[0];

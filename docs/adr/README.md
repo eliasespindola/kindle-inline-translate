@@ -14,7 +14,8 @@ Cada decisão de arquitetura relevante fica registrada aqui, em um arquivo numer
 | 0007 | [Configurações e chaves em `chrome.storage.local`](0007-configuracoes-em-storage-local.md) | Aceita |
 | 0008 | [TypeScript + esbuild, sem framework de UI](0008-typescript-esbuild-sem-framework.md) | Aceita |
 | 0009 | [DeepL como padrão, com fallback até o Google](0009-deepl-padrao-com-fallback.md) | Substituída por 0010 |
-| 0010 | [Google como principal, com fallback DeepL → ChatGPT](0010-google-principal-fallback-deepl-chatgpt.md) | Aceita |
+| 0010 | [Google como principal, com fallback DeepL → ChatGPT](0010-google-principal-fallback-deepl-chatgpt.md) | Aceita (ChatGPT → DeepSeek em 0011) |
+| 0011 | [DeepSeek no lugar do ChatGPT](0011-deepseek-no-lugar-do-chatgpt.md) | Aceita |
 
 ## Como propor um ADR
 

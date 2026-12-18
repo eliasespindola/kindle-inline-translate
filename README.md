@@ -13,10 +13,10 @@ o Google Translate numa nova aba a cada tradução.
 | ------------------- | ----------------- | -------------------------------------------------- |
 | Google Translate    | Não               | **Padrão.** Endpoint público, sem SLA ([ADR 0005](docs/adr/0005-google-translate-como-provedor-padrao.md)). |
 | DeepL               | Sim               | 1ª reserva. Só cole a chave: Free (`...:fx`) e Pro são detectados por ela. |
-| ChatGPT (OpenAI)    | Sim               | 2ª reserva. Modelo configurável (padrão `gpt-4o-mini`). |
+| DeepSeek            | Sim               | 2ª reserva. Modelo configurável (padrão `deepseek-flash`). |
 
-**Fallback:** `Google → DeepL → ChatGPT`. Se o Google falhar (ex.: HTTP 429 por limite de taxa),
-a extensão tenta o DeepL e depois o ChatGPT, pulando quem estiver sem chave. O balão mostra
+**Fallback:** `Google → DeepL → DeepSeek`. Se o Google falhar (ex.: HTTP 429 por limite de taxa),
+a extensão tenta o DeepL e depois o DeepSeek, pulando quem estiver sem chave. O balão mostra
 "(reserva)" quando isso acontece. Dá para desligar nas opções. Detalhes no
 [ADR 0010](docs/adr/0010-google-principal-fallback-deepl-chatgpt.md).
 
@@ -37,7 +37,7 @@ npm run build
 
 Já funciona com o Google, sem configurar nada. Para ter reserva quando o Google limitar, clique no
 ícone da extensão e cole as chaves do DeepL (gratuita em [deepl.com/pro-api](https://www.deepl.com/pro-api))
-e/ou do ChatGPT.
+e/ou do DeepSeek ([platform.deepseek.com](https://platform.deepseek.com)).
 
 ## Como funciona
 

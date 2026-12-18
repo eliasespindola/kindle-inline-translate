@@ -1,6 +1,6 @@
 # 0010. Google como principal, com fallback DeepL → ChatGPT
 
-- **Status:** Aceita
+- **Status:** Aceita, com o ChatGPT trocado pelo DeepSeek em [0011](0011-deepseek-no-lugar-do-chatgpt.md)
 - **Data:** 2026-12-18
 - **Substitui:** [0009](0009-deepl-padrao-com-fallback.md) (só a ordem e o padrão; o mecanismo de fallback continua)
 

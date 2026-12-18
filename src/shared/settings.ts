@@ -12,7 +12,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
-  providerId: "google", // on failure: DeepL, then ChatGPT, if they have a key (docs/adr/0010)
+  providerId: "google", // on failure: DeepL, then DeepSeek, if they have a key (docs/adr/0011)
   fallback: true,
   targetLang: "pt-BR",
   providerConfig: {},

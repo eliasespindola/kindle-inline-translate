@@ -54,20 +54,20 @@ describe("deepl", () => {
   });
 });
 
-describe("openai", () => {
+describe("deepseek", () => {
   it("sends the text as the user message and returns the reply", async () => {
     const fetchMock = stubFetch({ choices: [{ message: { content: " Olá \n" } }] });
-    const result = await getProvider("openai").translate({ text: "Hello", targetLang: "pt-BR" }, { apiKey: "sk" });
+    const result = await getProvider("deepseek").translate({ text: "Hello", targetLang: "pt-BR" }, { apiKey: "sk" });
     assert.deepEqual(result, { text: "Olá" });
     const { body } = sentRequest(fetchMock);
-    assert.equal(body.model, "gpt-4o-mini");
+    assert.equal(body.model, "deepseek-flash");
     assert.deepEqual(body.messages[1], { role: "user", content: "Hello" });
     assert.match(body.messages[0].content, /Português \(Brasil\)/);
   });
 
   it("rejects an empty reply", async () => {
     stubFetch({ choices: [{ message: { content: "" } }] });
-    await assert.rejects(getProvider("openai").translate({ text: "x", targetLang: "en" }, { apiKey: "sk" }));
+    await assert.rejects(getProvider("deepseek").translate({ text: "x", targetLang: "en" }, { apiKey: "sk" }));
   });
 });
 
@@ -97,12 +97,12 @@ describe("fallback", () => {
   const settings = (patch: Partial<Settings>): Settings => ({ ...DEFAULT_SETTINGS, ...patch });
   const ids = (s: Settings) => providerChain(s).map((p) => p.id);
 
-  it("defaults to Google -> DeepL -> ChatGPT, skipping providers without a key", () => {
+  it("defaults to Google -> DeepL -> DeepSeek, skipping providers without a key", () => {
     assert.deepEqual(ids(settings({})), ["google"]);
     assert.deepEqual(ids(settings({ providerConfig: { deepl: { apiKey: "k:fx" } } })), ["google", "deepl"]);
     assert.deepEqual(
-      ids(settings({ providerConfig: { deepl: { apiKey: "k:fx" }, openai: { apiKey: "sk" } } })),
-      ["google", "deepl", "openai"],
+      ids(settings({ providerConfig: { deepl: { apiKey: "k:fx" }, deepseek: { apiKey: "sk" } } })),
+      ["google", "deepl", "deepseek"],
     );
   });
 
@@ -127,15 +127,15 @@ describe("fallback", () => {
     assert.equal(fetchMock.mock.callCount(), 2);
   });
 
-  it("falls back to ChatGPT when Google and DeepL fail", async () => {
+  it("falls back to DeepSeek when Google and DeepL fail", async () => {
     mock.method(globalThis, "fetch", async (url: string) =>
-      url.includes("openai.com")
+      url.includes("api.deepseek.com")
         ? new Response(JSON.stringify({ choices: [{ message: { content: "Olá" } }] }))
         : new Response("Too Many Requests", { status: 429 }),
     );
-    const config = { deepl: { apiKey: "k:fx" }, openai: { apiKey: "sk" } };
+    const config = { deepl: { apiKey: "k:fx" }, deepseek: { apiKey: "sk" } };
     const result = await translateWithFallback(settings({ providerConfig: config }), "Hello");
-    assert.equal(result.provider.id, "openai");
+    assert.equal(result.provider.id, "deepseek");
   });
 
   it("reports every failure when the whole chain fails", async () => {
